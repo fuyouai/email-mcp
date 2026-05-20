@@ -3,13 +3,17 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { loadConfig } from "./config.js";
+import { isSmtpEnabled, loadImapConfig, loadSmtpConfig } from "./config.js";
 import {
   getMessage,
   listFolders,
   listMessages,
   searchMessages,
 } from "./imap-service.js";
+import {
+  normalizeAddressList,
+  sendMessage,
+} from "./smtp-service.js";
 
 function jsonResult(data: unknown): CallToolResult {
   return {
@@ -44,7 +48,7 @@ server.registerTool(
     description: "列出邮箱中的所有文件夹（IMAP LIST）",
     inputSchema: {},
   },
-  async () => runTool(async () => listFolders(loadConfig())),
+  async () => runTool(async () => listFolders(loadImapConfig())),
 );
 
 server.registerTool(
@@ -71,7 +75,7 @@ server.registerTool(
   },
   async ({ folder, limit, unseen_only }) =>
     runTool(async () =>
-      listMessages(loadConfig(), {
+      listMessages(loadImapConfig(), {
         folder,
         limit,
         unseenOnly: unseen_only,
@@ -103,7 +107,7 @@ server.registerTool(
   },
   async ({ folder, unseen_only, from, subject, since, limit }) =>
     runTool(async () =>
-      searchMessages(loadConfig(), {
+      searchMessages(loadImapConfig(), {
         folder,
         unseenOnly: unseen_only,
         from,
@@ -124,8 +128,47 @@ server.registerTool(
     },
   },
   async ({ uid, folder }) =>
-    runTool(async () => getMessage(loadConfig(), { uid, folder })),
+    runTool(async () => getMessage(loadImapConfig(), { uid, folder })),
 );
+
+if (isSmtpEnabled()) {
+  server.registerTool(
+    "send_message",
+    {
+      description:
+        "通过 SMTP 发送邮件（环境变量 SMTP，如 smtp.exmail.qq.com:465）。text 与 html 至少填一项。",
+      inputSchema: {
+        to: z
+          .union([z.string(), z.array(z.string())])
+          .describe("收件人，多个用逗号分隔或传数组"),
+        subject: z.string().min(1).describe("邮件主题"),
+        text: z.string().optional().describe("纯文本正文"),
+        html: z.string().optional().describe("HTML 正文"),
+        cc: z
+          .union([z.string(), z.array(z.string())])
+          .optional()
+          .describe("抄送"),
+        bcc: z
+          .union([z.string(), z.array(z.string())])
+          .optional()
+          .describe("密送"),
+        reply_to: z.string().optional().describe("回复地址 Reply-To"),
+      },
+    },
+    async ({ to, subject, text, html, cc, bcc, reply_to }) =>
+      runTool(async () =>
+        sendMessage(loadSmtpConfig(), {
+          to: normalizeAddressList(to)!,
+          subject,
+          text,
+          html,
+          cc: normalizeAddressList(cc),
+          bcc: normalizeAddressList(bcc),
+          replyTo: reply_to,
+        }),
+      ),
+  );
+}
 
 async function main() {
   const transport = new StdioServerTransport();

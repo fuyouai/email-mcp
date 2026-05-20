@@ -4,12 +4,14 @@
       "command": "node",
       "args": ["/ABSOLUTE/PATH/TO/fuyou-email-mcp/dist/index.js"],
       "env": {
-        "IMAP_HOST": "imap.exmail.qq.com",
-        "IMAP_PORT": "993",
-        "IMAP_USER": "you@yourcompany.com",
-        "IMAP_PASSWORD": "your_client_password",
+        "IMAP": "imap.exmail.qq.com:993",
+        "MAIL_USER": "you@yourcompany.com",
+        "MAIL_PASSWORD": "your_client_password",
         "IMAP_SECURE": "true",
-        "MAX_BODY_CHARS": "8000"
+        "MAX_BODY_CHARS": "8000",
+        "SMTP": "smtp.exmail.qq.com:465",
+        "SMTP_SECURE": "true",
+        "SMTP_ENABLED": "true"
       }
     }
   }

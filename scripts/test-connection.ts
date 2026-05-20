@@ -3,11 +3,11 @@
  * 用法: cp .env.example .env 并填写后执行 npm run test:connection
  */
 import "dotenv/config";
-import { loadConfig } from "../src/config.js";
+import { loadImapConfig } from "../src/config.js";
 import { listFolders, listMessages } from "../src/imap-service.js";
 
 async function main() {
-  const config = loadConfig();
+  const config = loadImapConfig();
   console.log(`连接 ${config.host}:${config.port} (secure=${config.secure})`);
   console.log(`账号: ${config.user}\n`);
 
@@ -33,8 +33,8 @@ async function main() {
 main().catch((err) => {
   console.error("\n✗ 测试失败:", err instanceof Error ? err.message : err);
   console.error("\n请检查:");
-  console.error("  - .env 中 IMAP_USER / IMAP_PASSWORD 是否正确");
+  console.error("  - .env 中 MAIL_USER / MAIL_PASSWORD 是否正确");
   console.error("  - 是否已在网页邮箱开启 IMAP，并使用客户端专用密码");
-  console.error("  - IMAP_HOST / IMAP_PORT / IMAP_SECURE 是否匹配（企业邮: 993 + true）");
+  console.error("  - IMAP 是否为 host:port（企业邮: imap.exmail.qq.com:993）且 IMAP_SECURE=true");
   process.exit(1);
 });
