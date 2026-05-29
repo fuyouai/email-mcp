@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "fuyou-email-mcp": {
-      "command": "node",
-      "args": ["/ABSOLUTE/PATH/TO/fuyou-email-mcp/dist/index.js"],
+    "fuyou-email": {
+      "command": "npx",
+      "args": ["-y", "@fuyouai/email-mcp"],
       "env": {
         "IMAP": "imap.exmail.qq.com:993",
         "MAIL_USER": "you@yourcompany.com",

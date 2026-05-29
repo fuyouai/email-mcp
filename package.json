@@ -1,13 +1,21 @@
 {
-  "name": "fuyou-email-mcp",
+  "name": "@fuyouai/email-mcp",
   "version": "1.0.0",
-  "description": "IMAP email MCP server (fuyou-email-mcp)",
+  "description": "IMAP/SMTP email MCP server (@fuyouai/email-mcp)",
   "type": "module",
   "main": "dist/index.js",
   "bin": {
-    "fuyou-email-mcp": "./dist/index.js"
+    "email-mcp": "./dist/index.js"
   },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
+    "prepublishOnly": "npm run build",
     "build": "tsc",
     "start": "node dist/index.js",
     "dev": "tsx src/index.ts",
@@ -17,7 +25,9 @@
   "keywords": [
     "mcp",
     "imap",
-    "email"
+    "email",
+    "smtp",
+    "fuyou"
   ],
   "license": "ISC",
   "dependencies": {

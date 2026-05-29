@@ -38,7 +38,7 @@ function runTool<T>(fn: () => Promise<T>): Promise<CallToolResult> {
 }
 
 const server = new McpServer({
-  name: "fuyou-email-mcp",
+  name: "@fuyouai/email-mcp",
   version: "1.0.0",
 });
 
